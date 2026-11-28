@@ -59,6 +59,7 @@ export async function createRequest(prevState, formData) {
     })
 
     revalidatePath('/solicitudes')
+    revalidatePath('/dashboard')
     return {
         success: true,
         message: `La solicitud #${created.id} fue creada correctamente`,
@@ -275,6 +276,7 @@ export async function changeRequestStatus (requestId, _prevState, formData) {
         revalidatePath(`/solicitudes/${id}`)
         revalidatePath('/mis-solicitudes')
         revalidatePath(`/mis-solicitudes/${id}`)
+        revalidatePath('/dashboard')
     }
 
     return result

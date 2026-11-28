@@ -21,6 +21,7 @@ const HeaderNav = async () => {
                 <Link href="/solicitudes" className={styles.navLink}>Solicitudes</Link>
                 <Link href="/clientes" className={styles.navLink}>Clientes</Link>
                 <Link href="/empleados" className={styles.navLink}>Empleados</Link>
+                <Link href="/dashboard" className={styles.navLink} prefetch={false}>Dashboard</Link>
             </>
             )}
         </nav>
