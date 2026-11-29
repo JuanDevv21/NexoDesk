@@ -6,6 +6,7 @@ import { STATUSES } from '../../../lib/requestConstants'
 import { adminGuard } from '../_components/adminGuard'
 import ui from '../_components/ui.module.css'
 import { StatusBadge } from '../solicitudes/RequestBadges'
+import RequestPeriodStats from './RequestPeriodStats'
 import RequestWorkload from './RequestWorkload'
 import styles from './dashboard.module.css'
 
@@ -24,9 +25,11 @@ const nameCollator = new Intl.Collator('es-CO', {
     sensitivity: 'base',
 })
 
-async function DashboardContent() {
+async function DashboardContent({ searchParams }) {
     const denied = await adminGuard()
     if (denied) return denied
+
+    const { period } = await searchParams
 
     const [groups, users] = await prisma.$transaction([
         prisma.serviceRequest.groupBy({
@@ -173,6 +176,8 @@ async function DashboardContent() {
                 countFormatter={countFormatter}
             />
 
+            <RequestPeriodStats periodParam={period} />
+
             {total === 0 && (
                 <section className={`${ui.card} ${ui.section} ${ui.emptyState}`}>
                     <p className={ui.emptyTitle}>Aún no hay solicitudes</p>
@@ -186,10 +191,10 @@ async function DashboardContent() {
     )
 }
 
-export default function DashboardPage() {
+export default function DashboardPage({ searchParams }) {
     return (
         <Suspense fallback={<p className={ui.muted}>Cargando...</p>}>
-            <DashboardContent />
+            <DashboardContent searchParams={searchParams} />
         </Suspense>
     )
 }
