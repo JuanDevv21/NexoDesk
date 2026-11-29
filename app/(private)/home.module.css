@@ -1,0 +1,147 @@
+.hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(180px, 260px);
+    align-items: center;
+    gap: 24px;
+    padding: clamp(20px, 5vw, 48px);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    background: linear-gradient(135deg, white, var(--color-primary-soft));
+}
+
+.intro {
+    min-width: 0;
+}
+
+.role {
+    margin: 0 0 8px;
+    color: var(--color-primary);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.title {
+    margin: 0;
+    font-size: clamp(28px, 5vw, 48px);
+    font-weight: 700;
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+}
+
+.description {
+    max-width: 44ch;
+    margin: 12px 0 0;
+    color: var(--color-muted);
+    line-height: 1.5;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 24px;
+}
+
+.actions a {
+    gap: 8px;
+}
+
+.metric {
+    min-width: 0;
+    padding: clamp(16px, 3vw, 24px);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: white;
+}
+
+.metricList {
+    margin: 0;
+}
+
+.metricLabel {
+    color: var(--color-muted);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.metricValue {
+    margin: 8px 0 0;
+    color: var(--color-primary);
+    font-size: clamp(32px, 5vw, 48px);
+    font-weight: 700;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.metricMessage {
+    margin: 12px 0 0;
+    color: var(--color-success);
+    font-size: 14px;
+    line-height: 1.4;
+}
+
+@media (max-width: 640px) {
+    .hero {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.workflow {
+    margin-top: 24px;
+    padding: clamp(20px, 4vw, 32px);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    background: white;
+}
+
+.workflowTitle {
+    margin: 0;
+    color: var(--color-text);
+    font-size: clamp(20px, 3vw, 26px);
+    font-weight: 700;
+}
+
+.workflowDescription {
+    max-width: 65ch;
+    margin: 8px 0 0;
+    color: var(--color-muted);
+    line-height: 1.5;
+}
+
+.workflowSteps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin: 20px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.workflowStep {
+    padding: 16px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-bg);
+}
+
+.workflowStep h3 {
+    margin: 0 0 6px;
+    color: var(--color-text);
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.workflowStep p {
+    margin: 0;
+    color: var(--color-muted);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+@media (max-width: 640px) {
+    .workflowSteps {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+}
