@@ -31,3 +31,12 @@
     font-weight: 600;
     font-variant-numeric: tabular-nums;
 }
+
+.unassignedWarning {
+    margin: 16px 0 0;
+    padding: 10px 12px;
+    border-inline-start: 3px solid var(--color-warning);
+    border-radius: var(--radius-md);
+    background: color-mix(in srgb, var(--color-warning) 10%, white);
+    color: var(--color-warning);
+}

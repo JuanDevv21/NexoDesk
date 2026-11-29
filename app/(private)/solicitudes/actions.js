@@ -168,6 +168,7 @@ export async function assignRequest(requestId, _prevState, formData) {
         revalidatePath('/solicitudes')
         revalidatePath('/mis-solicitudes')
         revalidatePath(`/mis-solicitudes/${id}`)
+        revalidatePath('/dashboard')
     }
 
     return result
