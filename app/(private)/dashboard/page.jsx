@@ -6,6 +6,7 @@ import { STATUSES } from '../../../lib/requestConstants'
 import { adminGuard } from '../_components/adminGuard'
 import ui from '../_components/ui.module.css'
 import { StatusBadge } from '../solicitudes/RequestBadges'
+import RequestWorkload from './RequestWorkload'
 import styles from './dashboard.module.css'
 
 const PENDING_STATUSES = ['OPEN', 'IN_PROGRESS', 'PENDING']
@@ -19,34 +20,87 @@ const percentFormatter = new Intl.NumberFormat('es-CO', {
     maximumFractionDigits: 1,
 })
 
+const nameCollator = new Intl.Collator('es-CO', {
+    sensitivity: 'base',
+})
+
 async function DashboardContent() {
     const denied = await adminGuard()
     if (denied) return denied
 
-    const groups = await prisma.serviceRequest.groupBy({
-        by: ['status'],
-        _count: {
-            _all: true,
-            assignedToId: true,
-        },
-    })
+    const [groups, users] = await prisma.$transaction([
+        prisma.serviceRequest.groupBy({
+            by: ['assignedToId', 'status'],
+            _count: { _all: true },
+        }),
+        prisma.user.findMany({
+            where: {
+                OR: [
+                    { role: 'EMPLOYEE', active: true },
+                    { assignedRequests: { some: {} } },
+                ],
+            },
+            select: { id: true, name: true, active: true },
+        }),
+    ], { isolationLevel: 'RepeatableRead' })
 
-    const countsByStatus = new Map(
-        groups.map(({ status, _count }) => [status, _count]),
+    const countsByStatus = new Map()
+    const countsByAssignee = new Map()
+    let total = 0
+
+    for (const { assignedToId, status, _count } of groups) {
+        const count = _count._all
+        total += count
+
+        const previousCount = countsByStatus.get(status) ?? 0
+        countsByStatus.set(status, previousCount + count)
+
+        const assigneeCounts = countsByAssignee.get(assignedToId) ?? {}
+        assigneeCounts[status] = count
+        countsByAssignee.set(assignedToId, assigneeCounts)
+    }
+
+    const pending = PENDING_STATUSES.reduce(
+        (sum, status) => sum + (countsByStatus.get(status) ?? 0),
+        0,
+    )
+    const pendingRatio = total === 0 ? 0 : pending / total
+
+    function buildRow({ id, name, active }) {
+        const counts = countsByAssignee.get(id) ?? {}
+
+        return {
+            id,
+            name,
+            active,
+            counts,
+            total: STATUSES.reduce(
+                (sum, status) => sum + (counts[status] ?? 0),
+                0,
+            ),
+            unresolved: PENDING_STATUSES.reduce(
+                (sum, status) => sum + (counts[status] ?? 0),
+                0,
+            ),
+        }
+    }
+
+    const unassignedRow = buildRow({
+        id: null,
+        name: 'Sin asignar',
+        active: true,
+    })
+    const unassignedPending = unassignedRow.unresolved
+
+    const assigneeRows = users.map(buildRow)
+    const maxWorkload = assigneeRows.reduce(
+        (max, row) => Math.max(max, row.unresolved),
+        0,
     )
 
-    const total = groups.reduce((sum, { _count }) => sum + _count._all, 0)
-
-    const pending = PENDING_STATUSES.reduce((sum, status) => {
-        return sum + (countsByStatus.get(status)?._all ?? 0)
-    }, 0)
-
-    const unassignedPending = PENDING_STATUSES.reduce((sum, status) => {
-        const counts = countsByStatus.get(status)
-        return counts ? sum + counts._all - counts.assignedToId : sum
-    }, 0)
-
-    const pendingRatio = total === 0 ? 0 : pending / total
+    const workloadRows = [...assigneeRows, unassignedRow].sort(
+        (a, b) => b.unresolved - a.unresolved || nameCollator.compare(a.name, b.name),
+    )
 
     return (
         <>
@@ -59,13 +113,14 @@ async function DashboardContent() {
                 <h2 id="request-total-title" className={styles.metricTitle}>
                     Total de solicitudes
                 </h2>
+
                 <p className={styles.total}>{countFormatter.format(total)}</p>
 
                 <dl className={styles.statusGrid} aria-label="Solicitudes por estado">
                     {STATUSES.map((status) => (
                         <div key={status} className={styles.statusItem}>
                             <dt><StatusBadge status={status} /></dt>
-                            <dd>{countFormatter.format(countsByStatus.get(status)?._all ?? 0)}</dd>
+                            <dd>{countFormatter.format(countsByStatus.get(status) ?? 0)}</dd>
                         </div>
                     ))}
                 </dl>
@@ -80,28 +135,43 @@ async function DashboardContent() {
                 </h2>
 
                 <p className={styles.total}>{countFormatter.format(pending)}</p>
-                <p className={ui.muted}>{percentFormatter.format(pendingRatio)} del total</p>
+                <p className={ui.muted}>
+                    {percentFormatter.format(pendingRatio)} del total
+                </p>
 
                 {pending === 0 && (
-                    <p className={ui.section}>Estás al día. No hay solicitudes por resolver.</p>
+                    <p className={ui.section}>
+                        Estás al día. No hay solicitudes por resolver.
+                    </p>
                 )}
 
-                <dl className={styles.statusGrid} aria-label="Desglose de solicitudes pendientes">
+                <dl
+                    className={styles.statusGrid}
+                    aria-label="Desglose de solicitudes pendientes"
+                >
                     {PENDING_STATUSES.map((status) => (
                         <div key={status} className={styles.statusItem}>
                             <dt><StatusBadge status={status} /></dt>
-                            <dd>{countFormatter.format(countsByStatus.get(status)?._all ?? 0)}</dd>
+                            <dd>{countFormatter.format(countsByStatus.get(status) ?? 0)}</dd>
                         </div>
                     ))}
                 </dl>
 
-                <p className={unassignedPending > 0
-                    ? styles.unassignedWarning
-                    : `${ui.section} ${ui.muted}`}
+                <p
+                    className={unassignedPending > 0
+                        ? styles.unassignedWarning
+                        : `${ui.section} ${ui.muted}`}
                 >
                     Sin responsable: <strong>{countFormatter.format(unassignedPending)}</strong>
                 </p>
             </section>
+
+            <RequestWorkload
+                rows={workloadRows}
+                total={total}
+                maxWorkload={maxWorkload}
+                countFormatter={countFormatter}
+            />
 
             {total === 0 && (
                 <section className={`${ui.card} ${ui.section} ${ui.emptyState}`}>
