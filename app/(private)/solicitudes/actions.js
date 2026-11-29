@@ -133,17 +133,17 @@ export async function assignRequest(requestId, _prevState, formData) {
             : `Asigno la solicitud a ${employee.name}`
 
             await tx.serviceRequest.update({
-                where: {id},
+                where: { id },
                 data: {
-                    assignedToId: employee.id,
+                    assignedTo: { connect: { id: employee.id } },
                     assignedAt: changedAt,
-                    updateAt: changedAt,
+                    updatedAt: changedAt,
                     changes: {
                         create: {
                             type: 'ASSIGNED',
                             description,
                             createdAt: changedAt,
-                            actor: {connect: {id: admin.id}},
+                            actor: { connect: { id: admin.id } },
                         },
                     },
                 },

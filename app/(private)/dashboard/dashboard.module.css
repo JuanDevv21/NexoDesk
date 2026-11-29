@@ -40,3 +40,44 @@
     background: color-mix(in srgb, var(--color-warning) 10%, white);
     color: var(--color-warning);
 }
+
+.workloadTableWrap {
+    margin-top: 16px;
+    overflow-x: auto;
+}
+
+.workloadTable {
+    min-width: 720px;
+    font-variant-numeric: tabular-nums;
+}
+
+.workloadName {
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+.inactive {
+    display: block;
+    font-size: 12px;
+    font-weight: 400;
+}
+
+.workloadCell {
+    display: grid;
+    grid-template-columns: minmax(2ch, auto) 1fr;
+    align-items: center;
+    gap: 8px;
+    min-width: 112px;
+}
+
+.workloadTrack {
+    height: 8px;
+    border-radius: 999px;
+    background: var(--color-border);
+}
+
+.workloadFill {
+    height: 100%;
+    border-radius: inherit;
+    background: var(--color-primary);
+}
