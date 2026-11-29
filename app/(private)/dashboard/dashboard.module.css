@@ -81,3 +81,101 @@
     border-radius: inherit;
     background: var(--color-primary);
 }
+
+.periodForm {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.periodLegend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 12px 0;
+    font-size: 14px;
+}
+
+.createdLegend::before,
+.resolvedLegend::before {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-inline-end: 6px;
+    border-radius: 2px;
+    content: '';
+}
+
+.createdLegend::before,
+.createdBar {
+    background: var(--color-primary);
+}
+
+.resolvedLegend::before,
+.resolvedBar {
+    background: var(--color-success);
+}
+
+.periodChartScroll {
+    overflow-x: auto;
+}
+
+.periodChart {
+    display: flex;
+    gap: 8px;
+    min-width: max-content;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+}
+
+.periodDay {
+    display: grid;
+    flex: 1 0 80px;
+    gap: 6px;
+    min-width: 0;
+    color: var(--color-muted);
+    font-size: 12px;
+    text-align: center;
+}
+
+.periodBars {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+    height: 150px;
+    padding-top: 20px;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.periodBarSlot {
+    display: flex;
+    align-items: flex-end;
+    min-width: 0;
+}
+
+.periodBar {
+    position: relative;
+    width: 100%;
+    border-radius: 4px 4px 0 0;
+}
+
+.periodBarCount {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 100%;
+    color: var(--color-text);
+    font-variant-numeric: tabular-nums;
+}
+
+.visuallyHidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
