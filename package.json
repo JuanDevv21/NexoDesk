@@ -6,11 +6,15 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "node scripts/run-backend-tests.mjs run",
+    "test:watch": "node scripts/run-backend-tests.mjs watch",
+    "test:coverage": "node scripts/run-backend-tests.mjs coverage"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",
     "bcryptjs": "^3.0.3",
+    "dotenv": "^16.6.1",
     "jose": "^6.2.14",
     "lucide-react": "^1.64.0",
     "next": "16.4.3",
@@ -21,9 +25,11 @@
   },
   "devDependencies": {
     "@types/node": "26.6.6",
+    "@vitest/coverage-v8": "4.1.12",
     "babel-plugin-react-compiler": "1.0.0",
     "eslint": "^9",
-    "eslint-config-next": "16.4.3"
+    "eslint-config-next": "16.4.3",
+    "vitest": "4.1.12"
   },
   "prisma": {
     "seed": "node prisma/seed.js"
